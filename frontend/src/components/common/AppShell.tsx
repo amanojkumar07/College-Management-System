@@ -22,7 +22,7 @@ export interface NavItem {
 }
 
 interface AppShellProps {
-  role: 'Admin' | 'Faculty';
+  role: 'Admin' | 'Faculty' | 'Student';
   userName: string;
   userSubtitle: string;
   navItems: NavItem[];
@@ -93,15 +93,17 @@ export function AppShell({
         })}
       </nav>
 
-      <div className="border-t border-slate-200 p-3">
-        <Link
-          href={switchPortalHref}
-          className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
-        >
-          <ArrowLeftRight className="h-3.5 w-3.5 text-indigo-600" />
-          <span>{switchPortalLabel}</span>
-        </Link>
-      </div>
+            {role !== 'Student' && (
+        <div className="border-t border-slate-200 p-3">
+          <Link
+            href={switchPortalHref}
+            className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100"
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5 text-indigo-600" />
+            <span>{switchPortalLabel}</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 
@@ -231,23 +233,31 @@ export function AppShell({
                     <p className="text-sm font-semibold text-slate-900">{userName}</p>
                     <p className="text-xs text-slate-500">{userSubtitle}</p>
                   </div>
-                  <Link
+                    <Link
                     href={
-                      role === 'Faculty' ? '/faculty/profile' : '/admin/settings'
+                      role === 'Faculty'
+                        ? '/faculty/profile'
+                        : role === 'Student'
+                          ? '/student/profile'
+                          : '/admin/settings'
                     }
                     onClick={() => setProfileOpen(false)}
                     className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
                   >
                     <User className="h-4 w-4 text-slate-400" />
-                    <span>{role === 'Faculty' ? 'My Profile' : 'Settings'}</span>
+                    <span>{role === 'Admin' ? 'Settings' : 'My Profile'}</span>
                   </Link>
                   <Link
-                    href="/"
-                    onClick={() => setProfileOpen(false)}
+                    href="/login"
+                    onClick={() => {
+                      localStorage.removeItem('cms_auth_token');
+                      localStorage.removeItem('cms_auth_user');
+                      setProfileOpen(false);
+                    }}
                     className="flex items-center gap-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50"
                   >
                     <LogOut className="h-4 w-4" />
-                    <span>Exit Portal</span>
+                    <span>Log out</span>
                   </Link>
                 </div>
               )}
