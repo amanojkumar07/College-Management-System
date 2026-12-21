@@ -31,6 +31,22 @@ export const facultyService = {
     return data;
   },
 
+  async updateProfile(
+    payload: Pick<FacultyMember, 'name' | 'phone' | 'officeRoom' | 'qualification' | 'avatarUrl'>,
+    facultyId = CURRENT_FACULTY_ID
+  ): Promise<FacultyMember> {
+    if (USE_MOCK_DATA) {
+      await delay();
+      const base = MOCK_FACULTY.find((f) => f.id === facultyId) || MOCK_FACULTY[0];
+      return { ...base, ...payload };
+    }
+    const { data } = await apiClient.put<FacultyMember>(
+      `/faculty/${facultyId}/profile`,
+      payload
+    );
+    return data;
+  },
+
   async getAssignedCourses(facultyId = CURRENT_FACULTY_ID): Promise<Course[]> {
     if (USE_MOCK_DATA) {
       await delay();

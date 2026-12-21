@@ -58,6 +58,7 @@ export interface FacultyMember {
   joiningDate: string;
   qualification: string;
   officeRoom: string;
+  avatarUrl?: string;
 }
 
 export interface TimetableSession {
