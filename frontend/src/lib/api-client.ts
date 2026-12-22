@@ -1,7 +1,7 @@
 import axios, { AxiosError, AxiosInstance } from 'axios';
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api';
+  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api';
 
 export const USE_MOCK_DATA =
   process.env.NEXT_PUBLIC_USE_MOCK_DATA !== 'false';
@@ -36,14 +36,15 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<{ message?: string }>) => {
+  (error: AxiosError<{ message?: string; error?: { message?: string; code?: string } }>) => {
     const normalizedError: ApiError = {
       message:
+        error.response?.data?.error?.message ||
         error.response?.data?.message ||
         error.message ||
         'An unexpected network error occurred.',
       status: error.response?.status,
-      code: error.code,
+      code: error.response?.data?.error?.code || error.code,
     };
     return Promise.reject(normalizedError);
   }
